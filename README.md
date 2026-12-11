@@ -22,6 +22,25 @@ python ytc.py         # CLI
 python server.py     # web orchestrator
 ```
 
+## Deploy (server web)
+
+`server.py` adalah FastAPI dan butuh host yang menjalankan proses Python.
+GitHub Pages hanya statis, jadi tidak bisa menjalankan server ini.
+
+```bash
+# lokal / VPS
+PORT=8000 python server.py
+
+# container
+docker build -t autotube .
+docker run -p 8000:8000 --env-file .env autotube
+```
+
+Image juga dibangun otomatis oleh workflow `.github/workflows/container.yml`
+dan dipublikasikan ke `ghcr.io/antonocik/autotube:latest` saat push ke `main`.
+Di host container (Render/Fly/Railway/VPS) set variabel `.env` dan `PORT`
+akan diisi otomatis oleh platform.
+
 ## Cek dependensi pipeline
 
 ```bash

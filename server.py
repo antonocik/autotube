@@ -898,8 +898,9 @@ async def api_health():
 
 if __name__ == "__main__":
     import uvicorn
+    port = int(os.getenv("PORT", "8000"))
     print("=" * 60)
     print("AutoTube Compiler (ytc) - Web Dashboard")
-    print("Open http://localhost:8000")
+    print(f"Open http://localhost:{port}")
     print("=" * 60)
-    uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info")
+    uvicorn.run(app, host="0.0.0.0", port=port, log_level="info")
