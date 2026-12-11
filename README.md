@@ -21,3 +21,13 @@ Windows: `.\setup.ps1`
 python ytc.py         # CLI
 python server.py     # web orchestrator
 ```
+
+## Cek dependensi pipeline
+
+```bash
+python ytc.py --deps           # status skill/npx/env tiap pass
+python ytc.py --deps-install   # perintah pemasangan
+```
+
+Daftar sumber tiap pass (last30days, marketingskills, humanizer, hyperframes,
+postiz) ada di [`pipeline.json`](pipeline.json).

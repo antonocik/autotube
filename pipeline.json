@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "description": "Sumber eksternal tiap pass AutoTube Compiler. Satu tempat untuk URL, skill, dan kebutuhan konfigurasi.",
+  "stages": [
+    {
+      "pass": 1,
+      "id": "research",
+      "title": "Riset Tren",
+      "repo": "mvanhorn/last30days-skill",
+      "url": "https://github.com/mvanhorn/last30days-skill",
+      "install": "npx skills add mvanhorn/last30days-skill -g",
+      "skills_any": ["last30days"],
+      "requires_env": []
+    },
+    {
+      "pass": 2,
+      "id": "strategy",
+      "title": "Strategi & Copywriting",
+      "repo": "coreyhaines31/marketingskills",
+      "url": "https://github.com/coreyhaines31/marketingskills",
+      "install": "npx skills add coreyhaines31/marketingskills -g",
+      "skills_any": [
+        "copywriting",
+        "social",
+        "emails",
+        "ads",
+        "pricing",
+        "marketing-ideas",
+        "marketing-psychology",
+        "content-strategy",
+        "seo-audit",
+        "cro"
+      ],
+      "requires_env": []
+    },
+    {
+      "pass": 3,
+      "id": "humanize",
+      "title": "Naturalisasi Naskah",
+      "repo": "blader/humanizer",
+      "url": "https://github.com/blader/humanizer",
+      "install": "npx skills add blader/humanizer -g",
+      "skills_any": ["humanizer"],
+      "requires_env": []
+    },
+    {
+      "pass": 4,
+      "id": "video",
+      "title": "Produksi Video",
+      "repo": "heygen-com/hyperframes",
+      "url": "https://github.com/heygen-com/hyperframes",
+      "install": "npx skills add heygen-com/hyperframes -g",
+      "skills_any": ["hyperframes", "hyperframes-cli", "media-use", "slideshow"],
+      "requires_env": []
+    },
+    {
+      "pass": 5,
+      "id": "publish",
+      "title": "Publikasi",
+      "repo": "gitroomhq/postiz-app",
+      "url": "https://github.com/gitroomhq/postiz-app",
+      "install": "Self-host: https://docs.postiz.com  (atau pakai akun Postiz hosted)",
+      "app": true,
+      "skills_any": [],
+      "requires_env": ["POSTIZ_API_URL", "POSTIZ_API_KEY"]
+    }
+  ]
+}

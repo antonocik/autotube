@@ -70,6 +70,34 @@ Salin `.env.example` menjadi `.env`, lalu isi nilai berikut:
 Untuk **Ollama**, set `LLM_BASE_URL=http://localhost:11434/v1` dan `LLM_MODEL=llama3`.
 Untuk **OpenRouter**, set `LLM_BASE_URL=https://openrouter.ai/api/v1`.
 
+## Dependensi Pipeline
+
+Tiap pass memakai satu sumber eksternal. Daftar lengkapnya ada di
+[`pipeline.json`](pipeline.json) (sumber tunggal, dibaca oleh `ytc.py --deps`):
+
+| Pass | Tahap | Repo | Dipakai sebagai |
+|------|-------|------|-----------------|
+| 1 | Riset Tren | [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | skill `last30days` |
+| 2 | Strategi & Copywriting | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | koleksi skill marketing |
+| 3 | Naturalisasi Naskah | [blader/humanizer](https://github.com/blader/humanizer) | skill `humanizer` |
+| 4 | Produksi Video | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | skill `hyperframes` + CLI |
+| 5 | Publikasi | [gitroomhq/postiz-app](https://github.com/gitroomhq/postiz-app) | API Postiz (`POSTIZ_API_URL`, `POSTIZ_API_KEY`) |
+
+Periksa kesiapan dependensi kapan saja:
+
+```bash
+python ytc.py --deps            # status tiap pass
+python ytc.py --deps --strict   # exit 1 bila ada yang belum siap
+python ytc.py --deps-install    # cetak perintah pemasangan
+```
+
+`--deps` mencari skill di `~/.config/opencode/skills`, `~/.claude/skills`, dan
+`~/.agents/skills`. Bila skill Anda ada di folder lain, set
+`AUTO_TUBE_SKILLS_DIR=/path/ke/skills`.
+
+> Postiz adalah aplikasi, bukan skill agent. Pasang instance sendiri
+> (Docker) atau pakai akun Postiz hosted, lalu isi `POSTIZ_API_*` di `.env`.
+
 ## Penggunaan CLI
 
 ```bash
@@ -173,18 +201,19 @@ Setiap pass berjalan berurutan dan menyimpan artefak sebelum pass berikutnya dim
 ## Struktur Proyek (file ytc)
 
 ```
-db_erp_sap/
+autotube/
 ├── setup.sh               # Setup otomatis (Linux/macOS)
 ├── setup.ps1              # Setup otomatis (Windows)
 ├── setup_env.sh           # Setup lingkungan Python saja
 ├── .env.example           # Template konfigurasi
+├── pipeline.json          # Daftar 5 sumber pipeline (dipakai --deps)
 ├── ytc.py                 # Core unified compiler (5-pass)
 ├── server.py              # Web dashboard FastAPI
+├── README.md              # Ringkasan proyek
 ├── README-ytc.md          # Dokumentasi ini
-├── build/                 # Artefak kompilasi per topik (generated)
-├── templates/             # Template komposisi
-├── scripts/               # Script pendukung
-└── venv/                  # Virtual environment Python (generated)
+├── ai-youtube-editors-guide.md   # Panduan editor YouTube
+├── youtube-content-plan.md      # Rencana konten
+└── build/                 # Artefak kompilasi per topik (generated)
 ```
 
 ## Troubleshooting

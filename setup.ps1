@@ -10,8 +10,8 @@ Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "[1/5] Installing global agent skills..." -ForegroundColor White
 npx skills add mvanhorn/last30days-skill -g 2>$null || Write-Host "  > last30days-skill install attempted"
 npx skills add coreyhaines31/marketingskills -g 2>$null || Write-Host "  > marketingskills install attempted"
-npx skills add blader/humanizer -g 2$null || Write-Host "  > humanizer install attempted"
-npx skills add heygen-com/hyperframes -g 2$null || Write-Host "  > hyperframes install attempted"
+npx skills add blader/humanizer -g 2>$null || Write-Host "  > humanizer install attempted"
+npx skills add heygen-com/hyperframes -g 2>$null || Write-Host "  > hyperframes install attempted"
 
 # 2. Create Python virtual environment
 Write-Host "[2/5] Creating Python virtual environment..." -ForegroundColor White

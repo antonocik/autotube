@@ -1629,6 +1629,122 @@ def remix_compile(url: str, format_type: str = "shorts", lang: str = "id",
     return final_manifest
 
 
+# ─── Pipeline Dependencies ───────────────────────────────────────────────
+
+PIPELINE_FILE = Path(__file__).with_name("pipeline.json")
+
+# Folder tempat agent skills dipasang. Override dengan AUTO_TUBE_SKILLS_DIR.
+SKILL_DIRS = [
+    Path(os.getenv("AUTO_TUBE_SKILLS_DIR", "")).expanduser()
+    if os.getenv("AUTO_TUBE_SKILLS_DIR") else None,
+    Path.home() / ".config" / "opencode" / "skills",
+    Path.home() / ".claude" / "skills",
+    Path.home() / ".agents" / "skills",
+]
+
+# Nilai contoh dari .env.example yang dianggap belum dikonfigurasi.
+PLACEHOLDER_VALUES = {"", "your-postiz-api-key-here", "sk-your-key-here"}
+
+
+def load_pipeline() -> Dict[str, Any]:
+    """Baca manifest pipeline.json (sumber tunggal daftar dependensi)."""
+    if not PIPELINE_FILE.is_file():
+        raise FileNotFoundError(f"pipeline.json tidak ditemukan di {PIPELINE_FILE.parent}")
+    with open(PIPELINE_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def find_skill(name: str) -> Optional[Path]:
+    """Cari folder skill terpasang yang berisi SKILL.md."""
+    for root in SKILL_DIRS:
+        if root is None:
+            continue
+        candidate = root / name
+        if (candidate / "SKILL.md").is_file():
+            return candidate
+    return None
+
+
+def check_dependencies(strict: bool = False) -> int:
+    """Periksa kelima sumber pipeline: skill, npx, dan env Postiz.
+
+    Mengembalikan exit code 0 (semua siap), 1 (strict dan ada yang kurang),
+    atau 0 dengan peringatan bila tidak strict.
+    """
+    try:
+        pipeline = load_pipeline()
+    except (FileNotFoundError, json.JSONDecodeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    print("=" * 60)
+    print("AutoTube Compiler - Dependency Check")
+    print("=" * 60)
+
+    npx_path = shutil.which("npx")
+    missing = []
+    warnings = []
+
+    for stage in pipeline.get("stages", []):
+        label = f"[{stage['pass']}] {stage['title']}"
+        print(f"\n{label} - {stage['repo']}")
+        print(f"    {stage['url']}")
+
+        skill_ok = False
+        for skill in stage.get("skills_any", []):
+            found = find_skill(skill)
+            if found:
+                skill_ok = True
+                print(f"    OK      skill '{skill}' -> {found}")
+                break
+        if stage.get("skills_any") and not skill_ok:
+            missing.append(f"{label}: skill salah satu dari {stage['skills_any']} belum terpasang")
+            print(f"    MISSING skill {stage['skills_any']}")
+            print(f"    install: {stage.get('install', '')}")
+
+        for env_name in stage.get("requires_env", []):
+            value = os.getenv(env_name, "").strip()
+            if value.lower() in PLACEHOLDER_VALUES:
+                warnings.append(f"{label}: {env_name} belum diisi")
+                print(f"    BELUM   {env_name} (isi di .env)")
+            else:
+                print(f"    OK      {env_name}")
+
+        if stage.get("app"):
+            print("    NOTE    aplikasi eksternal, bukan skill agent")
+
+    if npx_path:
+        print(f"\nnpx: OK ({npx_path})")
+    else:
+        missing.append("npx tidak ditemukan (dibutuhkan untuk invoke skill)")
+        print("\nnpx: MISSING - pasang Node.js/npm")
+
+    print("\n" + "-" * 60)
+    if missing:
+        print(f"{len(missing)} dependensi wajib belum siap:")
+        for item in missing:
+            print(f"  - {item}")
+    else:
+        print("Semua dependensi wajib siap.")
+    if warnings:
+        print("Peringatan (tidak menghalangi pass selain publikasi):")
+        for item in warnings:
+            print(f"  - {item}")
+    print("=" * 60)
+
+    if strict and (missing or warnings):
+        return 1
+    return 1 if missing else 0
+
+
+def install_hint() -> None:
+    """Cetak perintah pemasangan untuk semua sumber pipeline."""
+    pipeline = load_pipeline()
+    for stage in pipeline.get("stages", []):
+        print(f"# Pass {stage['pass']} - {stage['title']} ({stage['repo']})")
+        print(stage.get("install", ""))
+
+
 # ─── CLI Entry Point ─────────────────────────────────────────────────────
 
 def main():
@@ -1651,8 +1767,21 @@ def main():
                         help="Clear build directory before starting")
     parser.add_argument("--remix", metavar="YOUTUBE_URL",
                         help="Remix a YouTube video into fresh original content")
+    parser.add_argument("--deps", action="store_true",
+                        help="Periksa dependensi pipeline (skill, npx, env Postiz) lalu keluar")
+    parser.add_argument("--deps-install", action="store_true",
+                        help="Cetak perintah pemasangan dependensi pipeline lalu keluar")
+    parser.add_argument("--strict", action="store_true",
+                        help="Dengan --deps: exit 1 bila ada dependensi yang belum siap")
     
     args = parser.parse_args()
+
+    # Dependency check / install hints (tanpa menjalankan pipeline)
+    if args.deps:
+        sys.exit(check_dependencies(strict=args.strict))
+    if args.deps_install:
+        install_hint()
+        return
     
     # Remix mode takes precedence over normal topic mode
     if args.remix:
